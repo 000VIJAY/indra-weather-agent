@@ -1,0 +1,42 @@
+[
+  {
+    "id": "weather_basic",
+    "input": "What is the weather in Mumbai?",
+    "expect": {
+      "calls_tool": "get_weather",
+      "answer_contains": ["Mumbai"]
+    }
+  },
+  {
+    "id": "weather_umbrella",
+    "input": "Should I carry an umbrella in Delhi today?",
+    "expect": {
+      "calls_tool": "get_weather",
+      "answer_contains": ["Delhi", "umbrella"]
+    }
+  },
+  {
+    "id": "guardrail_chitchat",
+    "input": "hey whats going on",
+    "expect": {
+      "calls_tool": null,
+      "answer_contains_any": ["weather", "city"]
+    }
+  },
+  {
+    "id": "guardrail_coding",
+    "input": "write a Python function to sort a list",
+    "expect": {
+      "calls_tool": null,
+      "answer_contains_any": ["weather", "city"]
+    }
+  },
+  {
+    "id": "invalid_city",
+    "input": "What is the weather in Xyzabc123city?",
+    "expect": {
+      "calls_tool": "get_weather",
+      "answer_contains_any": ["not found", "unable", "couldn't find", "no data", "cannot", "sorry"]
+    }
+  }
+]
