@@ -61,6 +61,21 @@ class RequestLogger
   end
 end
 
+class SecurityHeaders
+  def initialize(app)
+    @app = app
+  end
+
+  def call(env)
+    status, headers, body = @app.call(env)
+    headers["X-Content-Type-Options"] = "nosniff"
+    headers["X-Frame-Options"] = "DENY"
+    headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    headers["Content-Security-Policy"] = "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    [status, headers, body]
+  end
+end
+
 # ---- MAIN APP -----
 app = Proc.new do |env|
   req = Rack::Request.new(env)
@@ -74,6 +89,9 @@ app = Proc.new do |env|
                                                          error: "bad_request",
                                                          message: "question is required and cannot be empty"
                                                        }.to_json]]
+      elsif question.length > 500
+        return [400, {"Content-Type" => "application/json"},
+                [{ error: "bad_request", message: "Question too long. Max 500 characters." }.to_json]]
       else
         answer = run_agent(question)
         [200, {"Content-Type" => "application/json"}, [{
@@ -122,6 +140,7 @@ app = Proc.new do |env|
   end
 end
 
+use SecurityHeaders
 use RequestLogger
 use RateLimiter
 run app
