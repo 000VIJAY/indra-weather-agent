@@ -50,7 +50,7 @@ class RequestLogger
 
     duration = ((Time.now - start_time) * 1000).round(1)
 
-    log"[#{Time.now.strftime('%Y%m%d-%H%M%S')}] #{req.request_method} #{req.path} " \
+    log "[#{Time.now.strftime('%Y%m%d-%H%M%S')}] #{req.request_method} #{req.path} " \
     "ip=#{ip} status=#{status} duration=#{duration}ms"
 
     [status, headers, body]
@@ -71,7 +71,7 @@ class SecurityHeaders
     headers["X-Content-Type-Options"] = "nosniff"
     headers["X-Frame-Options"] = "DENY"
     headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-    headers["Content-Security-Policy"] = "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self'; script-src 'self'"
     [status, headers, body]
   end
 end
@@ -90,7 +90,7 @@ app = Proc.new do |env|
                                                          message: "question is required and cannot be empty"
                                                        }.to_json]]
       elsif question.length > 500
-        return [400, {"Content-Type" => "application/json"},
+         [400, {"Content-Type" => "application/json"},
                 [{ error: "bad_request", message: "Question too long. Max 500 characters." }.to_json]]
       else
         answer = run_agent(question)
@@ -132,6 +132,12 @@ app = Proc.new do |env|
   elsif req.get? && req.path == '/'
     html = File.read(File.join(__dir__, 'public', 'index.html'))
     [200, {"Content-Type" => "text/html"}, [html]]
+
+  elsif req.get? && req.path == '/css/app.css'
+    [200, {"Content-Type" => "text/css"}, [File.read(File.join(__dir__, 'public/css/app.css'))]]
+
+  elsif req.get? && req.path == '/js/app.js'
+    [200, {"Content-Type" => "application/javascript"}, [File.read(File.join(__dir__, 'public/js/app.js'))]]
   else
     [404, {"Content-Type" => "application/json"}, [{
                                                     error: "not_found",
