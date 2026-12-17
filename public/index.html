@@ -171,12 +171,17 @@
             color: white;
         }
 
-        .input-area {
+        .input-wrapper {
             display: flex;
-            padding: 16px 20px;
-            gap: 10px;
+            flex-direction: column;
             border-top: 1px solid rgba(255,255,255,0.08);
             background: rgba(255,255,255,0.03);
+        }
+
+        .input-area {
+            display: flex;
+            padding: 16px 20px 6px;
+            gap: 10px;
             align-items: center;
         }
 
@@ -218,6 +223,17 @@
         .send-btn:hover { opacity: 0.85; transform: scale(1.05); }
         .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 
+        .char-counter {
+            font-size: 11px;
+            color: rgba(255,255,255,0.25);
+            text-align: right;
+            padding: 0 24px 10px;
+            transition: color 0.2s;
+        }
+
+        .char-counter.warning { color: #fbbf24; }
+        .char-counter.danger  { color: #f87171; }
+
         /* Table styling for comparisons */
         .message table {
             border-collapse: collapse;
@@ -256,7 +272,9 @@
     <div class="messages" id="messages">
         <div class="message-row">
             <div class="message-avatar">⛈️</div>
-            <div class="message agent">Hey! I'm Indra, your weather companion ⚡ Ask me about the weather anywhere — current conditions, umbrella advice, or compare two cities. I've got you covered!</div>
+            <div class="message agent">Hey! I'm Indra, your weather companion ⚡
+
+                Ask me about the weather anywhere — current conditions, umbrella advice, or compare two cities. I've got you covered!</div>
         </div>
     </div>
 
@@ -267,14 +285,18 @@
         <div class="suggestion" onclick="ask(this)">🌡️ Hottest city today</div>
     </div>
 
-    <div class="input-area">
-        <input
-                type="text"
-                id="input"
-                placeholder="Ask Indra about the weather..."
-                autocomplete="off"
-        />
-        <button class="send-btn" id="send" onclick="sendMessage()">↑</button>
+    <div class="input-wrapper">
+        <div class="input-area">
+            <input
+                    type="text"
+                    id="input"
+                    placeholder="Ask Indra about the weather..."
+                    autocomplete="off"
+                    maxlength="500"
+            />
+            <button class="send-btn" id="send" onclick="sendMessage()">↑</button>
+        </div>
+        <div class="char-counter" id="counter">0 / 500</div>
     </div>
 </div>
 
@@ -283,14 +305,25 @@
     const inputEl = document.getElementById('input');
     const sendBtn = document.getElementById('send');
     const suggestionsEl = document.getElementById('suggestions');
+    const counterEl = document.getElementById('counter');
 
     inputEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) sendMessage();
     });
 
+    inputEl.addEventListener('input', () => {
+        const len = inputEl.value.length;
+        counterEl.textContent = `${len} / 500`;
+        counterEl.className = 'char-counter';
+        if (len > 400) counterEl.className = 'char-counter warning';
+        if (len > 475) counterEl.className = 'char-counter danger';
+    });
+
     function ask(el) {
         inputEl.value = el.textContent.replace(/^[^\w]+/, '').trim();
         suggestionsEl.style.display = 'none';
+        // update counter when suggestion is clicked
+        inputEl.dispatchEvent(new Event('input'));
         sendMessage();
     }
 
@@ -322,6 +355,8 @@
         suggestionsEl.style.display = 'none';
         addMessage(question, 'user');
         inputEl.value = '';
+        counterEl.textContent = '0 / 500';
+        counterEl.className = 'char-counter';
         sendBtn.disabled = true;
 
         const typingRow = addMessage('Indra is checking the weather...', 'typing');
