@@ -25,16 +25,15 @@
         <div class="message-row">
             <div class="message-avatar">⛈️</div>
             <div class="message agent">Hey! I'm Indra, your weather companion ⚡
-
                 Ask me about the weather anywhere — current conditions, umbrella advice, or compare two cities. I've got you covered!</div>
         </div>
     </div>
 
     <div class="suggestions" id="suggestions">
-        <div class="suggestion" onclick="ask(this)">🌧️ Mumbai weather</div>
-        <div class="suggestion" onclick="ask(this)">☂️ Umbrella in Delhi?</div>
-        <div class="suggestion" onclick="ask(this)">🏙️ Chennai vs Kolkata</div>
-        <div class="suggestion" onclick="ask(this)">🌡️ Hottest city today</div>
+        <div class="suggestion">🌧️ Mumbai weather</div>
+        <div class="suggestion">☂️ Umbrella in Delhi?</div>
+        <div class="suggestion">🏙️ Chennai vs Kolkata</div>
+        <div class="suggestion">🌡️ Hottest city today</div>
     </div>
 
     <div class="input-wrapper">
@@ -46,7 +45,7 @@
                     autocomplete="off"
                     maxlength="500"
             />
-            <button class="send-btn" id="send" onclick="sendMessage()">↑</button>
+            <button class="send-btn" id="send">↑</button>
         </div>
         <div class="char-counter" id="counter">0 / 500</div>
     </div>
